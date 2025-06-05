@@ -32,7 +32,7 @@ Installation
 
    .. code-block:: bash
 
-      salt \* pip.install salt-ext-yte
+      salt \* pip.install saltext.yte
 
 2. **Enable** the renderer in `/etc/salt/master` and/or `/etc/salt/minion`:
 
