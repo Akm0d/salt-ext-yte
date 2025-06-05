@@ -1,5 +1,5 @@
 ===========
-salt-ext-yte
+saltext.yte
 ===========
 
 A Salt “renderer” plugin implementing the YTE (YAML-Template-Engine) renderer for SaltStack.  
@@ -22,7 +22,7 @@ Features
 Requirements
 ------------
 
-- SaltStack ≥ 3006
+- Salt ≥ 3006
 - Python 3.10+
 
 Installation
@@ -39,9 +39,9 @@ Installation
    .. code-block:: yaml
 
       renderer:
-        - yaml_jinja
-        - yte
-        - yaml
+         - yaml_jinja
+         - yte
+         - yaml
 
 3. **Restart** the Salt daemons:
 
@@ -66,28 +66,28 @@ Example `vars.sls`
 
 .. code-block:: yaml
 
-    #!yte
+   #!yte
 
-    __variables__:
-        ray: ?pillar.get("ray", {})
-        head: ?ray.get("head", grains["master"])
-        port: ?ray.get("port", 6379)
-        python: ?grains["pythonexecutable"]
-        win: ?(grains["os"] == "Windows")
-        path: ?("C:\\ray_venv" if win else "/opt/ray_venv")
-        address: ?ray.get("head_address", "")
+   __variables__:
+      ray: ?pillar.get("ray", {})
+      head: ?ray.get("head", grains["master"])
+      port: ?ray.get("port", 6379)
+      python: ?grains["pythonexecutable"]
+      win: ?(grains["os"] == "Windows")
+      path: ?("C:\\ray_venv" if win else "/opt/ray_venv")
+      address: ?ray.get("head_address", "")
 
    __definitions__:
-     - |
-       def reachable():
-           salt["mine.update"]()
-           for ip in salt["mine.get"](head, "network.fqdns"):
+      - |
+         def reachable():
+            salt["mine.update"]()
+            for ip in salt["mine.get"](head, "network.fqdns"):
                if salt["network.ping"](ip, return_boolean=True, timeout=3):
-                   return f"{ip}:{port}"
-           return "auto"
+                  return f"{ip}:{port}"
+            return "auto"
 
-       if not address:
-           address = reachable()
+      if not address:
+         address = reachable()
 
 State Usage Examples
 --------------------
@@ -96,28 +96,28 @@ Installing ray wiht `relenv`:
 
 .. code-block:: sls
 
-    #!jinja|yte
-    {% include 'vars.sls' %}
+   #!jinja|yte
+   {% include 'vars.sls' %}
 
-    relenv:
+   relenv:
       pip.installed:
-        - bin_env: ?python
-        - upgrade: True
+         - bin_env: ?python
+         - upgrade: True
 
-    relenv_fetch:
+   relenv_fetch:
       cmd.run:
-        - name: ?f'"{python}" -m relenv fetch'
-        - require:
-          - pip: relenv
+         - name: ?f'"{python}" -m relenv fetch'
+         - require:
+            - pip: relenv
 
    ray:
-     pip.installed:
-       - pkgs:
-         - ?if is_head:
-             "ray[default]"
-           ?else:
-             ray
-       - bin_env: ?python
+      pip.installed:
+         - pkgs:
+            - ?if is_head:
+               "ray[default]"
+              ?else:
+               ray
+         - bin_env: ?python
 
 Development
 -----------
